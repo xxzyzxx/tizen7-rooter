@@ -54,9 +54,11 @@ fix list live in [`docs/PAYLOAD.md`](docs/PAYLOAD.md).
   **per-boot enforcement**, not permanent state: after a reboot the hosts
   bind, the iptables rules and the `/run` unit are all RAM and gone until
   root is re-acquired and the carrier re-creates the unit (the unit is
-  loaded-but-disabled by design). Verified across an actual reboot (2026-12):
-  the carrier re-arms and the loop re-applies chain, hosts bind and flip on
-  the next boot.
+  loaded-but-disabled by design. Verified across an actual reboot (2026-12):
+  the carrier re-arms and the loop re-applies the chain and the hosts bind.
+  The flip step was a no-op in that test (the word was already `0`), so the
+  flip write path itself was not exercised across the reboot; the compare
+  gate refuses when the word is already disabled, by design.
 - **Verify the hosts layer from the global mount namespace.** The TAP
   dev/root exec shell runs in a *private* mount namespace: `grep /etc/hosts`
   or `getent` from it only see that namespace's copy. The loop binds in the
@@ -64,6 +66,12 @@ fix list live in [`docs/PAYLOAD.md`](docs/PAYLOAD.md).
 - `--persist` installs the per-boot re-arm loop (TAP-service pattern: script
   in `/opt/etc`, unit in `/run`) covering **both** the UEP flip and the OTA
   block. `--derive` shows the static derivation path for unknown builds.
+- **Coexistence with TAP-service hooks:** if a carrier installs its own
+  flip/OTA units (e.g. `tv-ota-block.service`, `tv-uep-flip.service`), the
+  mechanisms are idempotent by design: both flip writers only write when the
+  word is `1`, and both OTA paths flush-then-refill the same `T7OTA` chain,
+  so rules do not duplicate. Units running side by side is expected, not a
+  fault; pick one carrier per TV to keep operations simple.
 
 Every write is triple-gated: **anchor match + expected-value compare + human
 confirmation**. Only `0` or `1` is ever written to the state word. Never `8`
