@@ -23,6 +23,11 @@ with four fixes found by live check-only on a QN85C (Tizen 7, armv7l):
    compensates by re-keying sequentially from the requested base; the payload
    itself should print base-based keys.
 
+
+The patched source itself is vendored at
+[`payload/src/UepFlip.cs`](../payload/src/UepFlip.cs) so the shipped
+binaries correspond to public, reviewable source.
+
 Fixes 1-3 are compiled into the shipped trio; fix 4 is compensated on the
 tool side. Build copy of the patched source: research session workspace
 `C:/tmp/uepflip-build/UepFlip.cs` (diverged from the research repo's

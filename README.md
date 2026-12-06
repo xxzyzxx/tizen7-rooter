@@ -29,6 +29,10 @@ This repository *consumes* it: `table.json` is generated from that repo's
 (SVE-2025-50109 is not reimplemented here), and the payload is a 7 KB managed
 assembly handed to the TV's own signed `/usr/bin/dotnet`.
 
+The patched payload source ships beside the binaries:
+[`payload/src/UepFlip.cs`](payload/src/UepFlip.cs); provenance and the
+fix list live in [`docs/PAYLOAD.md`](docs/PAYLOAD.md).
+
 ## What it does
 
 - **Phase 1 (read-only):** developer-mode prerequisites wizard, model +
