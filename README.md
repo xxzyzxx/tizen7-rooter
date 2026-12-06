@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Stick figure in an office tie swinging a baseball bat into a cracked CRT television standing in a field" width="960"/>
+  <img src="assets/banner.png" alt="Stick figure in an office tie raising a baseball bat over his head in front of a cracked flat-screen television standing in a field" width="960"/>
 </p>
 
 # Tizen 7 Rooter
