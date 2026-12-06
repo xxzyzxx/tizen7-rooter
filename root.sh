@@ -605,9 +605,6 @@ def do_rearm(ch, row, log, flip, ota):
         return EXIT_OK
     base = int(row["anchor_base_physical"], 16) if flip else 0
     state = base + 0xC
-    gates = "\n".join(
-        '  echo "$OUT" | grep -q "^%08x: %s$" || exit 3' % (base + int(g["off"], 16), g["val"])
-        for g in (row["anchors"]["gates"] if flip else []))
     hosts = "\n".join("127.0.0.1 %s" % h for h in OTA_HOSTS)
     ipt = "\n".join(
         ["iptables -A T7OTA ! -d 192.168.0.0/24 -p udp --dport 53 -j DROP",
@@ -631,16 +628,16 @@ FLIP=%d
 OTA=%d
 while true; do
   if [ "$FLIP" = 1 ]; then
-    OUT=$(/usr/bin/dotnet /opt/etc/tizen7-rooter/UepFlip.dll read %s 8 2>/dev/null) || OUT=""
-    if [ -n "$OUT" ]; then
-%s
-      S=$(echo "$OUT" | sed -n 's/^%08x: \\([0-9a-f]\\{8\\})$/\\1/p')
-      case "$S" in
-        00000000) : ;;
-        00000001) /usr/bin/dotnet /opt/etc/tizen7-rooter/UepFlip.dll flip %s 0x1 0x0 || exit 4 ;;
-        *) : ;;
-      esac
-    fi
+    # Payload-native gate: anchors mode verifies the compiled anchor
+    # constants and prints the state word; flip mode re-checks the expected
+    # value before writing. Any failure skips the cycle, never kills it.
+    A=$(/usr/bin/dotnet /opt/etc/tizen7-rooter/UepFlip.dll anchors %s 2>/dev/null) || A=""
+    S=$(echo "$A" | sed -n 's/.*state: \\([0-9a-f]\\{8\\})/\\1/p')
+    case "$S" in
+      00000000) : ;;
+      00000001) /usr/bin/dotnet /opt/etc/tizen7-rooter/UepFlip.dll flip %s 0x1 0x0 >/dev/null 2>&1 || : ;;
+      *) : ;;
+    esac
   fi
   if [ "$OTA" = 1 ]; then
     H=/opt/etc/tizen7-rooter/hosts
@@ -679,7 +676,7 @@ sleep 2
 ACT=$(systemctl is-active tv-uep-flip-rooter.service 2>&1)
 echo "UNIT=$ACT"
 [ "$ACT" = active ] && echo PERSIST_DONE
-""".strip() % (1 if flip else 0, 1 if ota else 0, hex(base), gates, state, hex(state), hosts, ipt)
+""".strip() % (1 if flip else 0, 1 if ota else 0, hex(base), hex(state), hosts, ipt)
     ok, _exit, out = ch.exec(script)
     done = "PERSIST_DONE" in out
     log_line(log, "re-arm: %s (flip=%d ota=%d)" % ("loop installed" if done else out.strip()[:200], flip, ota))
