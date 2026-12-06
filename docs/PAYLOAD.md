@@ -23,15 +23,15 @@ with four fixes found by live check-only on a QN85C (Tizen 7, armv7l):
    compensates by re-keying sequentially from the requested base; the payload
    itself should print base-based keys.
 
-
-The patched source itself is vendored at
-[`payload/src/UepFlip.cs`](../payload/src/UepFlip.cs) so the shipped
-binaries correspond to public, reviewable source.
+The patched source is vendored at
+[`payload/src/UepFlip.cs`](../payload/src/UepFlip.cs): byte-identical
+(modulo the provenance header) to the tree the
+shipped trio was built from, and the shipped `UepFlip.dll` hashes
+`b27553cb0e4843cd4312164e08292af6c843852ee2bdcf75067e39be11b92f80`.
 
 Fixes 1-3 are compiled into the shipped trio; fix 4 is compensated on the
-tool side. Build copy of the patched source: research session workspace
-`C:/tmp/uepflip-build/UepFlip.cs` (diverged from the research repo's
-`poc/UepFlip.cs` on purpose; the research repo is read-only for this tool).
+tool side. `poc/UepFlip.cs` in the research repo is untouched by design —
+this tool reads that repo, it does not write to it.
 
 Foothold + root are delegated to a pinned upstream release of
 `chris-ritsen/samsung-tv-root` (`v0.0.13`); SVE-2025-50109 is not
