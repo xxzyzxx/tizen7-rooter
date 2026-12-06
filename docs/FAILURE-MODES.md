@@ -17,6 +17,8 @@
 | `--persist` says no carrier | The unit lives in `/run` (tmpfs) and is recreated by the carrier on each arm; without a carrier nothing re-runs the loop | The script in `/opt/etc` survives reboots but must be re-run manually, or installed under a carrier (TAP-service pattern) that fires on every arm |
 | `--verify-table` reports DRIFT | The research repo's `docs/MODELS.md` moved past the pinned commit | Regenerate: `sh root.sh --gen-table --models <checkout>/docs/MODELS.md`, then commit the new `table.json` |
 | `--verify-table` reports SKIPPED | No network to raw.githubusercontent.com at the pinned sha | Re-run online before trusting the table; the skip is explicit, not a pass |
+| The re-arm unit crash-loops with `[uep][bash] the file is NOT signed` | Tizen UEP refuses to EXECUTE unsigned script files, so `ExecStart=/bin/sh /opt/etc/.../rearm.sh` can never run on a stock state word | Feed the script through stdin (`/bin/sh -c 'exec /bin/sh < script'`); the tool generates that form. Stdin bodies were always exempt, which is why nothing else tripped it |
+| `getent hosts <ota-domain>` returns `0.0.0.0` after the block | The resolver's blocked-answer (Pi-hole answers blocked names with `0.0.0.0`, not NXDOMAIN), or a missing hosts bind | `127.0.0.1` proves the hosts layer; `0.0.0.0` proves a DNS-layer block or none at all. Check `grep t7ota /etc/hosts` and `iptables -S T7OTA` to tell the layers apart; do not use `getent` alone as the block check |
 
 ## Cautions that are not failures
 
@@ -32,16 +34,3 @@
   the host runtime is newer than netcoreapp3.1 (the TV's runtime is exactly
   3.1). Rerun with `DOTNET_ROLL_FORWARD=Major`; the payload is plain P/Invoke
   and rolls forward cleanly.
-
-- The re-arm unit crash-loops with `[uep][bash] the file is NOT signed`:
-  Tizen UEP refuses to EXECUTE unsigned script files, so
-  `ExecStart=/bin/sh /opt/etc/.../rearm.sh` can never run on a stock
-  state word. Feed the script through stdin instead
-  (`/bin/sh -c 'exec /bin/sh < script'`); the tool generates that form.
-  Stdin bodies were always exempt, which is why nothing else tripped it.
-- `getent hosts <ota-domain>` returns `0.0.0.0` after the block: that is the
-  resolver's blocked-answer (Pi-hole answers blocked names with `0.0.0.0`,
-  not NXDOMAIN) or a missing hosts bind. `127.0.0.1` proves the hosts layer;
-  `0.0.0.0` proves a DNS-layer block or none at all. Check
-  `grep t7ota /etc/hosts` and `iptables -S T7OTA` to tell the layers apart;
-  do not use `getent` alone as the block check.

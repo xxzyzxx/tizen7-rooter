@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="TIZEN-ROOTER: stick figure mid-kick toward a cracked TV on an office cart, papers flying, arched cracked title" width="960"/>
+  <img src="assets/banner.png" alt="Stick figure in an office tie swinging a baseball bat into a cracked CRT television standing in a field" width="960"/>
 </p>
 
 # Tizen 7 Rooter
@@ -50,8 +50,12 @@ fix list live in [`docs/PAYLOAD.md`](docs/PAYLOAD.md).
   bind-mounted hosts override (the image's `/etc` is read-only vdfs, so the
   block lives in `/opt/etc`), plus an `iptables` `T7OTA` chain that drops
   public-DNS/DoT egress (the observed hardcoded `8.8.8.8:53` bypass) and the
-  observed OTA endpoint IPs. Re-asserted every 60 s; survives reboots because
-  script + payload live in `/opt/etc` and the carrier re-creates the unit.
+  observed OTA endpoint IPs. Re-asserted every 60 s while armed. The block is
+  **per-boot enforcement**, not permanent state: after a reboot the hosts
+  bind, the iptables rules and the `/run` unit are all RAM and gone until
+  root is re-acquired and the carrier re-creates the unit (the unit is
+  loaded-but-disabled by design). Reboot survival is designed for, not yet
+  verified across an actual reboot.
 - `--persist` installs the per-boot re-arm loop (TAP-service pattern: script
   in `/opt/etc`, unit in `/run`) covering **both** the UEP flip and the OTA
   block. `--derive` shows the static derivation path for unknown builds.
