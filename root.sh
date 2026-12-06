@@ -673,7 +673,8 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOS
-systemctl start tv-uep-flip-rooter.service 2>&1
+systemctl daemon-reload 2>&1
+systemctl restart tv-uep-flip-rooter.service 2>&1 || systemctl start tv-uep-flip-rooter.service 2>&1
 sleep 2
 ACT=$(systemctl is-active tv-uep-flip-rooter.service 2>&1)
 echo "UNIT=$ACT"
