@@ -1,59 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="Tizen 7 Rooter banner: a stick figure mid-swing with a baseball bat facing a cracked television on a stand">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="TIZEN-ROOTER: stick figure mid-kick toward a cracked TV on an office cart, papers flying, arched cracked title">
+  <style>
+    svg { --fg:#24292f; --muted:#57606a; --border:#d0d7de; --warning:#bf8700; --error:#cf222e; }
+    @media (prefers-color-scheme: dark) {
+      svg { --fg:#c9d1d9; --muted:#8b949e; --border:#30363d; --warning:#d29922; --error:#f85149; }
+    }
+  </style>
   <defs>
-    <path id="arch" d="M 110 205 Q 480 55 850 205"/>
+    <path id="arch" d="M 170 160 Q 480 62 790 160"/>
   </defs>
 
-  <rect width="960" height="420" fill="#101418"/>
-
-  <!-- arched, fanciful title -->
-  <text font-family="Papyrus, 'Comic Sans MS', 'Segoe Print', fantasy" font-size="54" font-weight="bold" fill="#e8e6df" letter-spacing="4">
-    <textPath xlink:href="#arch" href="#arch" startOffset="50%" text-anchor="middle">TIZEN 7 ROOTER</textPath>
+  <!-- arched title with a crack through the letters -->
+  <text font-family="Verdana, DejaVu Sans, sans-serif" font-size="62" font-weight="bold"
+        letter-spacing="8" fill="var(--fg)">
+    <textPath href="#arch" startOffset="50%" text-anchor="middle">TIZEN-ROOTER</textPath>
   </text>
+  <polyline points="470,66 486,96 468,116 492,140 480,162" fill="none"
+            stroke="var(--error)" stroke-width="5" stroke-linejoin="round"/>
+  <polyline points="486,96 502,104" fill="none" stroke="var(--error)" stroke-width="4"/>
+  <polyline points="468,116 452,126" fill="none" stroke="var(--error)" stroke-width="4"/>
 
-  <!-- cracks running through the letters -->
-  <g fill="none" stroke-linecap="round">
-    <polyline points="300,120 318,142 306,160 328,182" stroke="#101418" stroke-width="7"/>
-    <polyline points="302,122 320,143 308,161 330,183" stroke="#9aa0a6" stroke-width="1.5"/>
-    <polyline points="520,96 505,120 522,138 508,162 526,180" stroke="#101418" stroke-width="7"/>
-    <polyline points="522,98 507,121 524,139 510,163 528,181" stroke="#9aa0a6" stroke-width="1.5"/>
-    <polyline points="668,112 682,134 668,152 686,172" stroke="#101418" stroke-width="7"/>
-    <polyline points="670,114 684,135 670,153 688,173" stroke="#9aa0a6" stroke-width="1.5"/>
-  </g>
+  <!-- office: cubicle edge, desk, mug, steam -->
+  <line x1="86" y1="196" x2="86" y2="380" stroke="var(--border)" stroke-width="4"/>
+  <line x1="86" y1="206" x2="210" y2="206" stroke="var(--border)" stroke-width="4"/>
+  <line x1="96" y1="300" x2="220" y2="300" stroke="var(--border)" stroke-width="5"/>
+  <line x1="104" y1="300" x2="104" y2="380" stroke="var(--border)" stroke-width="4"/>
+  <line x1="212" y1="300" x2="212" y2="380" stroke="var(--border)" stroke-width="4"/>
+  <rect x="150" y="272" width="26" height="28" rx="4" fill="none" stroke="var(--muted)" stroke-width="3"/>
+  <path d="M 176 280 q 14 6 0 16" fill="none" stroke="var(--muted)" stroke-width="3"/>
+  <path d="M 158 262 q 6 -8 0 -14 M 168 262 q 6 -8 0 -14" fill="none" stroke="var(--muted)" stroke-width="2"/>
 
-  <!-- stick figure mid-swing -->
-  <g stroke="#e8e6df" stroke-width="7" stroke-linecap="round" fill="none">
-    <circle cx="150" cy="248" r="17"/>
-    <line x1="150" y1="265" x2="144" y2="322"/>
-    <line x1="148" y1="282" x2="188" y2="238"/>
-    <line x1="152" y1="286" x2="192" y2="246"/>
-    <line x1="144" y1="322" x2="116" y2="364"/>
-    <line x1="144" y1="322" x2="176" y2="360"/>
-  </g>
-  <!-- baseball bat, mid-swing, with knob and motion arc -->
-  <g stroke-linecap="round" fill="none">
-    <line x1="190" y1="242" x2="262" y2="176" stroke="#c9a227" stroke-width="12"/>
-    <circle cx="190" cy="242" r="9" fill="#c9a227" stroke="none"/>
-    <path d="M 236 262 Q 292 236 306 178" stroke="#9aa0a6" stroke-width="2" stroke-dasharray="6 8"/>
-  </g>
-
-  <!-- TV on a stand, spiderwebbed, 404 and a spark -->
-  <g>
-    <rect x="600" y="222" width="240" height="150" rx="10" fill="#1b2026" stroke="#e8e6df" stroke-width="5"/>
-    <rect x="616" y="238" width="208" height="118" rx="4" fill="#0b0d10"/>
-    <g stroke="#e8e6df" stroke-width="2" fill="none" opacity="0.85">
-      <line x1="720" y1="298" x2="640" y2="252"/>
-      <line x1="720" y1="298" x2="668" y2="348"/>
-      <line x1="720" y1="298" x2="782" y2="350"/>
-      <line x1="720" y1="298" x2="806" y2="262"/>
-      <line x1="720" y1="298" x2="720" y2="242"/>
-      <polyline points="688,282 706,296 700,318 724,326 744,314 752,290 736,272 712,268 688,282"/>
-      <polyline points="664,262 700,282 690,330 730,346 764,326 776,278 744,252 700,246 664,262"/>
+  <!-- flying TPS-report-style papers -->
+  <g stroke="var(--muted)" stroke-width="2.5" fill="none">
+    <g transform="translate(452,168) rotate(-18)">
+      <rect x="0" y="0" width="34" height="44"/>
+      <line x1="6" y1="12" x2="28" y2="12"/><line x1="6" y1="20" x2="28" y2="20"/><line x1="6" y1="28" x2="22" y2="28"/>
     </g>
-    <text x="720" y="308" font-family="'Segoe UI', Arial, sans-serif" font-size="34" font-weight="bold" fill="#ff5f56" text-anchor="middle">404</text>
-    <polygon points="806,236 812,250 826,246 816,258 828,266 812,266 814,282 804,268 792,278 796,262 782,258 796,252 790,240 802,248" fill="#ffd54a"/>
-    <line x1="720" y1="372" x2="720" y2="392" stroke="#e8e6df" stroke-width="6"/>
-    <line x1="676" y1="396" x2="764" y2="396" stroke="#e8e6df" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(508,232) rotate(24)">
+      <rect x="0" y="0" width="34" height="44"/>
+      <line x1="6" y1="12" x2="28" y2="12"/><line x1="6" y1="20" x2="28" y2="20"/><line x1="6" y1="28" x2="22" y2="28"/>
+    </g>
+    <g transform="translate(236,140) rotate(-34)">
+      <rect x="0" y="0" width="30" height="40"/>
+      <line x1="5" y1="11" x2="25" y2="11"/><line x1="5" y1="19" x2="25" y2="19"/>
+    </g>
   </g>
 
-  <text x="480" y="408" font-family="'Segoe UI', Arial, sans-serif" font-size="18" fill="#9aa0a6" text-anchor="middle">the Tizen 7 Rooter: one-shot UEP disabler &#8212; anchor-gated, compare-before-write, honest labels</text>
+  <!-- stick figure mid-kick -->
+  <g stroke="var(--fg)" stroke-width="7" stroke-linecap="round" fill="none">
+    <circle cx="308" cy="206" r="22"/>
+    <line x1="306" y1="228" x2="288" y2="300"/>
+    <line x1="300" y1="248" x2="242" y2="222"/>
+    <line x1="300" y1="248" x2="352" y2="230"/>
+    <line x1="288" y1="300" x2="268" y2="380"/>
+    <line x1="288" y1="300" x2="520" y2="304"/>
+    <line x1="520" y1="304" x2="556" y2="294"/>
+  </g>
+  <!-- motion arcs behind the foot -->
+  <g stroke="var(--muted)" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M 440 288 q 26 34 0 68"/>
+    <path d="M 404 294 q 20 28 0 56"/>
+  </g>
+
+  <!-- the TV on its office cart, taking the kick -->
+  <g stroke="var(--fg)" stroke-width="6" fill="none" stroke-linecap="round">
+    <rect x="560" y="196" width="230" height="140" rx="10"/>
+    <line x1="675" y1="336" x2="675" y2="356"/>
+    <line x1="620" y1="356" x2="730" y2="356"/>
+    <circle cx="632" cy="368" r="10"/>
+    <circle cx="718" cy="368" r="10"/>
+  </g>
+  <!-- impact spark + screen cracks -->
+  <polygon points="560,286 574,278 566,292 582,290 568,300 576,312 560,302 548,314 552,298 538,294 552,288 546,276"
+           fill="var(--warning)" stroke="none"/>
+  <g stroke="var(--fg)" stroke-width="3" fill="none" stroke-linejoin="round">
+    <polyline points="566,292 606,268 636,272 668,246"/>
+    <polyline points="566,292 610,300 640,322"/>
+    <polyline points="566,292 596,238 600,214"/>
+    <polyline points="606,268 622,240"/>
+  </g>
+  <text x="700" y="286" font-family="Verdana, DejaVu Sans, sans-serif" font-size="34"
+        font-weight="bold" fill="var(--muted)">404</text>
+
+  <!-- floor -->
+  <line x1="60" y1="380" x2="900" y2="380" stroke="var(--border)" stroke-width="4"/>
+
+  <text x="900" y="410" text-anchor="end" font-family="Verdana, DejaVu Sans, sans-serif"
+        font-size="15" fill="var(--muted)">no printers were harmed in this diagram</text>
 </svg>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="TIZEN 7 ROOTER: stick figure mid-swing with a baseball bat, cracked TV on a stand, 404 on screen" width="960"/>
+  <img src="assets/banner.svg" alt="TIZEN-ROOTER: stick figure mid-kick toward a cracked TV on an office cart, papers flying, arched cracked title" width="960"/>
 </p>
 
 # Tizen 7 Rooter
@@ -16,9 +16,6 @@ versions exist (upstream's matrix and community reports carry them), but this
 tool only prints `COMPATIBLE (tested build)` where the research matrix says
 tested; every other row keeps its honest `REPORTED` / `LIKELY` / `BLOCKED`
 label. The name is a scope statement, not a limitation of the code.
-
-> **Read [DISCLAIMER.md](DISCLAIMER.md) first.** RAM-only, volatile, and
-> at-your-own-risk. Writing the wrong word can boot-loop a TV.
 
 The research that owns the truth — the exploit chain, the evidence, the
 model/firmware matrix, the state-word derivation procedure — lives in
@@ -116,3 +113,8 @@ pinned to `v0.0.13` and fetched with checksum verification.
 ## License
 
 MIT. See [LICENSE](LICENSE) and [DISCLAIMER.md](DISCLAIMER.md).
+
+## Disclaimer
+
+> **Read [DISCLAIMER.md](DISCLAIMER.md) first.** RAM-only, volatile, and
+> at-your-own-risk. Writing the wrong word can boot-loop a TV.
