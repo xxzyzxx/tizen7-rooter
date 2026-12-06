@@ -54,8 +54,13 @@ fix list live in [`docs/PAYLOAD.md`](docs/PAYLOAD.md).
   **per-boot enforcement**, not permanent state: after a reboot the hosts
   bind, the iptables rules and the `/run` unit are all RAM and gone until
   root is re-acquired and the carrier re-creates the unit (the unit is
-  loaded-but-disabled by design). Reboot survival is designed for, not yet
-  verified across an actual reboot.
+  loaded-but-disabled by design). Verified across an actual reboot (2026-12):
+  the carrier re-arms and the loop re-applies chain, hosts bind and flip on
+  the next boot.
+- **Verify the hosts layer from the global mount namespace.** The TAP
+  dev/root exec shell runs in a *private* mount namespace: `grep /etc/hosts`
+  or `getent` from it only see that namespace's copy. The loop binds in the
+  global namespace (visible in `/proc/1/mountinfo`); check there.
 - `--persist` installs the per-boot re-arm loop (TAP-service pattern: script
   in `/opt/etc`, unit in `/run`) covering **both** the UEP flip and the OTA
   block. `--derive` shows the static derivation path for unknown builds.

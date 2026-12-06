@@ -18,7 +18,7 @@
 | `--verify-table` reports DRIFT | The research repo's `docs/MODELS.md` moved past the pinned commit | Regenerate: `sh root.sh --gen-table --models <checkout>/docs/MODELS.md`, then commit the new `table.json` |
 | `--verify-table` reports SKIPPED | No network to raw.githubusercontent.com at the pinned sha | Re-run online before trusting the table; the skip is explicit, not a pass |
 | The re-arm unit crash-loops with `[uep][bash] the file is NOT signed` | Tizen UEP refuses to EXECUTE unsigned script files, so `ExecStart=/bin/sh /opt/etc/.../rearm.sh` can never run on a stock state word | Feed the script through stdin (`/bin/sh -c 'exec /bin/sh < script'`); the tool generates that form. Stdin bodies were always exempt, which is why nothing else tripped it |
-| `getent hosts <ota-domain>` returns `0.0.0.0` after the block | The resolver's blocked-answer (Pi-hole answers blocked names with `0.0.0.0`, not NXDOMAIN), or a missing hosts bind | `127.0.0.1` proves the hosts layer; `0.0.0.0` proves a DNS-layer block or none at all. Check `grep t7ota /etc/hosts` and `iptables -S T7OTA` to tell the layers apart; do not use `getent` alone as the block check |
+| `getent hosts <ota-domain>` returns `0.0.0.0` after the block | The resolver's blocked-answer (Pi-hole answers blocked names with `0.0.0.0`, not NXDOMAIN), or a missing hosts bind | `127.0.0.1` proves the hosts layer; `0.0.0.0` proves a DNS-layer block or none at all. The TAP exec shell lives in a **private mount namespace**, so its `/etc/hosts` view is not the TV's: verify the bind in `/proc/1/mountinfo` (global view) and `iptables -S T7OTA`; do not use `getent` alone as the block check |
 
 ## Cautions that are not failures
 
