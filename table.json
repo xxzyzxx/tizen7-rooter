@@ -1,0 +1,764 @@
+{
+  "meta": {
+    "source_repo": "xxzyzxx/tizen-os-uep-bypass",
+    "source_path": "docs/MODELS.md",
+    "source_sha": "f09120699439b0cefb0a903c03ac396408302f97",
+    "generated_at": "2026-12-06T04:25:38Z",
+    "generator": "root.sh --gen-table",
+    "note": "Generated projection of the research repo's coverage matrix. It owns the truth; regenerate with --gen-table, assert with --verify-table."
+  },
+  "rows": [
+    {
+      "family": "QN85C",
+      "models": [
+        "QN85QN85CDFXZA"
+      ],
+      "prefixes": [
+        "T-PTMC",
+        "T-PTMCDEUC"
+      ],
+      "builds": [],
+      "tizen": "7.0",
+      "soc": "PontusM, kernel 5.4.77 armv7l, eMMC; `/dev/sdp_pqe_fdet` world-rw (0666) from `sdp_pqe_dp.ko`",
+      "root_route": "SVE-2025-50109 foothold, signed `/usr/bin/dotnet` host, FDET mmap physical R/W",
+      "uep_evidence": "State word VA `0xC097371C` = physical `0x2097371C` verified live; all seven neighborhood anchors matched; compare-before-write 1->0 flip with readback; exec wall lifted in the same operation; the word re-arms at reboot but the tested device's boot-time re-arm loop re-applies the flip (reboot-verified)",
+      "status": "TESTED-HERE",
+      "notes": "The only full-chain device in this repo. FDET module supplies only the R/W primitive; the state word lives in the kernel. Restore to armed: reverse guarded write (`0x1` expected, `0x0` written) at the same physical address.",
+      "state_word_physical": "0x2097371C",
+      "anchor_base_physical": "0x20973710",
+      "anchors": {
+        "gates": [
+          {
+            "off": "+0x00",
+            "val": "c0826364"
+          },
+          {
+            "off": "+0x04",
+            "val": "c0826280"
+          },
+          {
+            "off": "+0x08",
+            "val": "c0862a4c"
+          },
+          {
+            "off": "+0x10",
+            "val": "00000000"
+          },
+          {
+            "off": "+0x14",
+            "val": "000004e2"
+          },
+          {
+            "off": "+0x18",
+            "val": "0000000a"
+          }
+        ],
+        "state_offset": "+0xC"
+      }
+    },
+    {
+      "family": "QN90B",
+      "models": [
+        "QN55QN90BAFXZA"
+      ],
+      "prefixes": [
+        "T-PTMAKUC"
+      ],
+      "builds": [],
+      "tizen": "6.5",
+      "soc": "PontusM, kernel 5.4.77 armv7l; same FDET surface",
+      "root_route": "FDET physical-memory route; archive-launcher route also tested",
+      "uep_evidence": "State word physical `0x208c26c4`; payload requires the surrounding state to match; compare-before-write 1->0 verified; volatile",
+      "status": "OWNER-TESTED-UPSTREAM",
+      "notes": "Upstream [QN90B reproduction note](https://github.com/chris-ritsen/samsung-tv-root). The fixed UEP address is restricted to the exact tested build. A newer-build QN90B (`T-PTMAKUC-REL-202602250225`) has a reported archive-root only; FDET and UEP untested on that build.",
+      "state_word_physical": "0x208c26c4",
+      "anchor_base_physical": "0x208c26b8",
+      "anchors": null
+    },
+    {
+      "family": "QN90F",
+      "models": [
+        "QN75QN90FAFXZA"
+      ],
+      "prefixes": [
+        "T-RSMFAKUC"
+      ],
+      "builds": [],
+      "tizen": "9.0",
+      "soc": "AArch64 kernel 5.4.261, Mali-G510 r48p0, 32-bit ARM userspace",
+      "root_route": "Mali `CVE-2025-0072` USER_IO UAF route; archive-launcher route also tested",
+      "uep_evidence": "State word physical `0x20b58030`; surrounding kernel state checked; 1->0 transition verified; volatile. Direct ELF exec and anonymous `fexecve` were rejected while UEP was armed; the signed dotnet host loads managed assemblies",
+      "status": "OWNER-TESTED-UPSTREAM",
+      "notes": "Upstream [QN90F reproduction note](https://github.com/chris-ritsen/samsung-tv-root).",
+      "state_word_physical": "0x20b58030",
+      "anchor_base_physical": "0x20b58024",
+      "anchors": null
+    },
+    {
+      "family": "QN90F",
+      "models": [
+        "QA55QN90FAUXEG"
+      ],
+      "prefixes": [
+        "T-RSMFUABC"
+      ],
+      "builds": [],
+      "tizen": "9.0",
+      "soc": "same platform as above",
+      "root_route": "Mali route via public v0.0.3",
+      "uep_evidence": "Authenticated root plus volatile UEP disable on this build",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "Independent public-release validation documented in the upstream QN90F reproduction note; the TV UI misspelled the family `RSMFUBAC`. Strongest community-tier UEP result: a second exact build with a verified flip.",
+      "state_word_physical": "0x20b58030",
+      "anchor_base_physical": "0x20b58024",
+      "anchors": null
+    },
+    {
+      "family": "S95B",
+      "models": [
+        "QE55S95BATXXH"
+      ],
+      "prefixes": [
+        "T-PTMDEUC"
+      ],
+      "builds": [],
+      "tizen": "6.5",
+      "soc": "PTM family",
+      "root_route": "FDET physical-memory route (adapted: payloads built for .NET Core 3.1, staged injections)",
+      "uep_evidence": "Owner reports a volatile UEP disable; no state-word address published",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "[Upstream PR #21](https://github.com/chris-ritsen/samsung-tv-root/pull/21). This firmware discards direct injections of 487 bytes and above, so the adapted host was required.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "S95F",
+      "models": [],
+      "prefixes": [
+        "T-RSMF"
+      ],
+      "builds": [],
+      "tizen": "9",
+      "soc": "not stated",
+      "root_route": "Archive-root route works on this TV",
+      "uep_evidence": "UEP observed armed: it blocks the QN90F SWU-key method",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "[Upstream issue #28](https://github.com/chris-ritsen/samsung-tv-root/issues/28). UEP-presence evidence for the 2025 flagship family; no state word derived for this build.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Q60B",
+      "models": [
+        "QN55Q60BAFXZC",
+        "QE65Q60BAUXXN",
+        "GQ50Q60BAUXZG",
+        "QE43Q67BAUXXH"
+      ],
+      "prefixes": [
+        "T-NKLBAKUC",
+        "T-NKLBDEUC"
+      ],
+      "builds": [],
+      "tizen": "6.5",
+      "soc": "not stated in reports",
+      "root_route": "Archive-launcher route; one owner later added boot-time self-root in an untethered fork",
+      "uep_evidence": "none (UEP untested on every reported build)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "One Q60B owner supplied a UID-0 proof and a runtime-detection fix; the boot agent is downstream fork software, not release behavior. Vetro reports root lost on 1722.0/1722.1 firmware ([Vetro issue #223](https://github.com/andrearicci93/vetro/issues/223)); a QN90B on 1722.1 could not reconnect under Vetro 0.7.3.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Q60C",
+      "models": [
+        "QE55Q60CAUXRU"
+      ],
+      "prefixes": [
+        "T-NKLCEUC"
+      ],
+      "builds": [],
+      "tizen": "7.0",
+      "soc": "not stated",
+      "root_route": "Archive-launcher route, unmodified v0.0.12",
+      "uep_evidence": "none (UEP untested)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "Authenticated UID 0 and command execution; Windows x86-64 host, automatic runtime 6.0.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "AU9072",
+      "models": [
+        "UE50AU9072UXXH",
+        "QE65Q64AAUXXN",
+        "QE43Q60AAUXZT"
+      ],
+      "prefixes": [
+        "T-NKLA"
+      ],
+      "builds": [],
+      "tizen": "6.0",
+      "soc": "not stated",
+      "root_route": "Archive-launcher route",
+      "uep_evidence": "none; the Q64A report's persistence, UEP and package-signature changes are the owner's own, not release behavior",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "AU9072 needed a .NET 3.1 runtime-path fallback; Q60A was an unmodified v0.0.12 test; the Q64A release version is not given.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Q80A",
+      "models": [
+        "QE50Q80AATXZT",
+        "QN85QN90AAFXZA",
+        "QE65QN95AATXXU",
+        "QA85QN85AAUXZN",
+        "QE55LS03AAUXXN"
+      ],
+      "prefixes": [
+        "T-NKM2"
+      ],
+      "builds": [],
+      "tizen": "6.0",
+      "soc": "not stated",
+      "root_route": "Archive-launcher route (Vetro integration, Couchroot record, unmodified v0.0.12, diagnostic launch script)",
+      "uep_evidence": "none (the QN90A v0.0.12 report states UEP untested; the QN95A UEP tools are downstream additions)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "2021 premium/Frame family. The QN85A report's SNAT forced a separate challenge for the UID-0 check.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "AU7000",
+      "models": [
+        "UA43AU7000KXXD",
+        "UE55AU7100KXXU",
+        "UE43DU7100KXXU",
+        "UA85DU7700WXXY"
+      ],
+      "prefixes": [
+        "T-KSU2E"
+      ],
+      "builds": [],
+      "tizen": "6.0",
+      "soc": "not stated",
+      "root_route": "Archive-launcher route; AU7000 and DU7700 were unmodified v0.0.11/v0.0.12 tests",
+      "uep_evidence": "none (UEP untested)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "The T-KSU2E prefix spans 2021-2024 per the bounty page's year groupings, so family membership does not fix the Tizen version; use the exact firmware string.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "S90C",
+      "models": [
+        "QE77S90CATXXN",
+        "QE50LS01BAUXXH",
+        "QN43LS03DAFXZA",
+        "QN55S90DAFXZA",
+        "QN55QN85DBGXZD",
+        "QN50QN90DAFXZA"
+      ],
+      "prefixes": [
+        "T-PTMCDEUC",
+        "T-PTMDEUC",
+        "T-PTMD"
+      ],
+      "builds": [],
+      "tizen": "7.0",
+      "soc": "PTM family",
+      "root_route": "Archive-launcher route (adapted wrapper for S90C; unmodified v0.0.12 for Serif; downstream integrations for the rest)",
+      "uep_evidence": "none (the Serif report states FDET and UEP untested)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "The QN90D fork's HDMI-wake doc describes an archive-root-assisted install on `T-PTMDAKUC-0090-2130.0` without a separate UID-0 proof. Vetro lists S95C, Q65D, QN90D, DU7000, DU7179, DU8100 as root-working on Tizen 7/8.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "S95C",
+      "models": [
+        "QN65S95CAFXZA"
+      ],
+      "prefixes": [
+        "T-PTMCAKUC"
+      ],
+      "builds": [],
+      "tizen": "8.0",
+      "soc": "PTM family",
+      "root_route": "`hyperuart_vddebugmenu` / `BypassListMenu` SDB conversion chain (a different route, not this repo's archive route)",
+      "uep_evidence": "UEP observed armed on this platform: `sh <file>` is refused for an unsigned script because the interpreter opens the file; the route avoids it with `bash -c`",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "[geckods/samsung-tizen-root](https://github.com/geckods/samsung-tizen-root): live uid-0 evidence on this exact build (2026-09-12). Adds UEP-presence evidence for the T-PTM family on an 8.0 build.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "S90F",
+      "models": [
+        "QN48S90FAEXZA"
+      ],
+      "prefixes": [
+        "T-RSMFAKUC",
+        "T-RSMF"
+      ],
+      "builds": [],
+      "tizen": "9.0",
+      "soc": "2025 flagship family; Mali-G510 proven on QN90F only",
+      "root_route": "Archive-launcher route (unmodified v0.0.12 for S90F)",
+      "uep_evidence": "none (the S90F report states no Mali or UEP qualification)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "The exact S90F report does not qualify other variants, and the QN90F Mali chain is not proven on them. Candidate rows for other `T-RSMF*` builds: SDB and archive-launcher prerequisites found in inspected images, but Mali exploitability and live preflight unverified.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "S85F",
+      "models": [
+        "QA77S85FAEXXY",
+        "TQ55LS03FAUXXC"
+      ],
+      "prefixes": [
+        "T-PTMFUABC",
+        "T-PTMFDEUC"
+      ],
+      "builds": [],
+      "tizen": "9.0",
+      "soc": "2025 mid-range",
+      "root_route": "Archive-launcher route, unmodified v0.0.12 (S85F: five same-boot sessions; Frame 2025: repeated after a power cycle)",
+      "uep_evidence": "none (both reports state UEP untested)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "The S85F fifth session used a wrapper around the release; the Frame 2025 host watchdog and telemetry changes are the owner's own.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Q7F3A",
+      "models": [
+        "TQ43Q7F3AUXXC",
+        "QN55QEF1AFXZX",
+        "QA55QEF1AULXL"
+      ],
+      "prefixes": [
+        "T-RSLF",
+        "T-RSLFDEUC",
+        "T-RSLFAKUC",
+        "T-RSLFUABC"
+      ],
+      "builds": [],
+      "tizen": "9",
+      "soc": "not stated",
+      "root_route": "Archive-launcher route (adapted hosts; the QEF1A record uses an adapted wrapper with published evidence)",
+      "uep_evidence": "none (UEP untested)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "QEF1 = 2025 QLED per Samsung's own listings. On one QEF1 the stock Windows `sdb.exe` showed the same `closed` output while a direct SDB connection ran the injection, so a refusal seen only through the Windows client is weaker evidence.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "DU6900",
+      "models": [
+        "UN50DU6900FXZA"
+      ],
+      "prefixes": [],
+      "builds": [],
+      "tizen": "9.0",
+      "soc": "not stated",
+      "root_route": "Archive-launcher route, v0.0.12 Windows host",
+      "uep_evidence": "none (UEP untested)",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "A Windows Firewall Block rule stopped the first callback; a later exit 255 from the archive launcher is unexplained.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "U8000F",
+      "models": [
+        "UN50U8000FFXZA"
+      ],
+      "prefixes": [
+        "T-X22UDFAKUC"
+      ],
+      "builds": [],
+      "tizen": "9",
+      "soc": "X22U platform; the QN90F Mali route does not apply",
+      "root_route": "Archive-launcher route, then a fork's boot agent",
+      "uep_evidence": "none",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "[Upstream PR #42](https://github.com/chris-ritsen/samsung-tv-root/pull/42). A different U8000 unit in an earlier issue (#24) is a compatibility question only and does not establish a result for it.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Odyssey",
+      "models": [
+        "LS27BG652EUXEN"
+      ],
+      "prefixes": [
+        "T-PTMLWWC"
+      ],
+      "builds": [],
+      "tizen": "unknown",
+      "soc": "Tizen-based gaming monitor",
+      "root_route": "Archive-launcher route, unmodified v0.0.12",
+      "uep_evidence": "none",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "Monitor firmware shares the PTM-generation platform code; treat monitor and TV results as separate families. Vetro separately lists an Odyssey OLED G8 under Tizen 6.5.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "QN90B",
+      "models": [],
+      "prefixes": [
+        "T-PTMUABC"
+      ],
+      "builds": [],
+      "tizen": "unknown",
+      "soc": "PTM family",
+      "root_route": "model preflight",
+      "uep_evidence": "none; FDET route not run on this TV",
+      "status": "LIKELY-UNTESTED",
+      "notes": "Rejected by the v0.0.12 model preflight (build prefix and Tizen-release spelling); the preflight now treats regional `T-PTM` builds as compatible-untested. Reasoning for the status: platform compatibility only; no FDET or root result on this build.",
+      "state_word_physical": "0x208c26c4",
+      "anchor_base_physical": "0x208c26b8",
+      "anchors": null
+    },
+    {
+      "family": "Other",
+      "models": [],
+      "prefixes": [
+        "T-PTMAKUC"
+      ],
+      "builds": [],
+      "tizen": "6.5",
+      "soc": "same FDET surface",
+      "root_route": "FDET route",
+      "uep_evidence": "the identical vulnerable handler is present in the decrypted update",
+      "status": "LIKELY-UNTESTED",
+      "notes": "Firmware code is strong evidence, but no other size/region was root-tested.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "QN80F",
+      "models": [],
+      "prefixes": [
+        "T-PTMFAKUC"
+      ],
+      "builds": [],
+      "tizen": "9",
+      "soc": "2025 platform",
+      "root_route": "SDB plus archive-launcher route",
+      "uep_evidence": "none",
+      "status": "LIKELY-UNTESTED",
+      "notes": "Static candidate: files and the SDB pattern found offline; no live root result and no proven Mali route.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "QN80H",
+      "models": [],
+      "prefixes": [
+        "T-PTMHAKUC"
+      ],
+      "builds": [],
+      "tizen": "10",
+      "soc": "Tizen 10 platform",
+      "root_route": "SDB plus archive-launcher route",
+      "uep_evidence": "none",
+      "status": "LIKELY-UNTESTED",
+      "notes": "Tizen 10 image inspected offline; no retail root test. The M75H refusal below suggests the package-name foothold is patched on Tizen 10, so this candidate may need the `vddebugmenu` route instead (see the Tizen 10 rows).",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Tizen",
+      "models": [
+        "TU65M73HAUXXC",
+        "UN43U8000HFXZA",
+        "QN65LS03HWFXZA"
+      ],
+      "prefixes": [
+        "T-X22UDHDEUC",
+        "T-KSU2EHAKUC",
+        "T-RSMHAKUC"
+      ],
+      "builds": [],
+      "tizen": "10",
+      "soc": "2026 and upgraded sets",
+      "root_route": "`hyperuart_vddebugmenu` root path (not this repo's chain); Vetro 0.7.1 root-connected test builds on 2103.1 variants (QE65S85F, Q70F, U8000F, QN900F)",
+      "uep_evidence": "no UEP evidence; the geckods route explicitly does not address UEP and unsigned native launches may still be refused",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "[geckods evidence table](https://github.com/geckods/samsung-tizen-root): M73H and U8000H are live independent uid-0 reports; Frame Pro 2026 is a community report without uid-0 evidence; `T-PTMHDEUC-0100` is static-only. These rows are root coverage by a different route, not UEP-bypass coverage.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "M75H",
+      "models": [
+        "UN50M75HAGXZD"
+      ],
+      "prefixes": [],
+      "builds": [],
+      "tizen": "10",
+      "soc": "Tizen 10",
+      "root_route": "none - the foothold is refused",
+      "uep_evidence": "n/a",
+      "status": "BLOCKED",
+      "notes": "The daemon rejects backtick and `$` characters in the package name ([issue #7](https://github.com/chris-ritsen/samsung-tv-root/issues/7)). Consistent with [Bishop Fox scoping SVE-2025-50109 to Tizen 9.0 and earlier](https://bishopfox.com/blog/samsung-tizen-os-version-through-9-0) (demonstrated on 5.5, 7.0, 8.0, 9.0), but that is an exact-build result, not a claim about every Tizen 10 TV.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "NU7100",
+      "models": [
+        "UA49NU7100",
+        "QE55Q60RATXXC"
+      ],
+      "prefixes": [
+        "T-KTM2LUABC"
+      ],
+      "builds": [],
+      "tizen": "4.0",
+      "soc": "not stated",
+      "root_route": "none - the foothold is refused on both exact TVs",
+      "uep_evidence": "n/a",
+      "status": "BLOCKED",
+      "notes": "[Issue #33](https://github.com/chris-ritsen/samsung-tv-root/issues/33), [issue #22](https://github.com/chris-ritsen/samsung-tv-root/issues/22). Injected requests return `closed` within a fraction of a second.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Q70T",
+      "models": [],
+      "prefixes": [
+        "T-NKM",
+        "T-NKL"
+      ],
+      "builds": [],
+      "tizen": "5.5",
+      "soc": "not stated",
+      "root_route": "none via this chain: `/usr/bin/dotnet` is missing, so the managed-payload host cannot run",
+      "uep_evidence": "n/a",
+      "status": "BLOCKED",
+      "notes": "[Issue #13](https://github.com/chris-ritsen/samsung-tv-root/issues/13), [#37](https://github.com/chris-ritsen/samsung-tv-root/issues/37), [#38](https://github.com/chris-ritsen/samsung-tv-root/issues/38). The Q70T owner's root came from a separate USB kernel exploit. Bishop Fox demonstrated the same injection class on a Tizen 5.5 set (UN43TU700DFXZA), so the foothold is not the failure point; the missing signed .NET host is. Vetro lists Tizen 5.5 (TU7090, T4300) as root-not-available.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "TU7092",
+      "models": [
+        "UE55TU7092UXXH"
+      ],
+      "prefixes": [
+        "T-KTSU2DEUC"
+      ],
+      "builds": [],
+      "tizen": "5.5",
+      "soc": "2020 platform",
+      "root_route": "patched [tizenpwn](https://github.com/rackrot/tizenpwn) over a remote PC/CIFS share, then a boot hook - not a route in this repository",
+      "uep_evidence": "none",
+      "status": "BLOCKED",
+      "notes": "No `/usr/bin/dotnet`, so the archive-launcher route does not run ([PR #49](https://github.com/chris-ritsen/samsung-tv-root/pull/49)); an earlier report (#40) left the capability-check failure undiagnosed (absent executable vs missing capabilities unresolved).",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "M70D",
+      "models": [],
+      "prefixes": [],
+      "builds": [],
+      "tizen": "unknown",
+      "soc": "monitor",
+      "root_route": "none - Developer Mode is on but TCP 26101 refuses connections",
+      "uep_evidence": "n/a",
+      "status": "BLOCKED",
+      "notes": "[Issue #4](https://github.com/chris-ritsen/samsung-tv-root/issues/4). No route can start without the SDB path.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "NU8000",
+      "models": [],
+      "prefixes": [
+        "T-KTM2AKUC"
+      ],
+      "builds": [],
+      "tizen": "4.0",
+      "soc": "not stated",
+      "root_route": "offline firmware assessment only",
+      "uep_evidence": "n/a",
+      "status": "LIKELY-UNTESTED",
+      "notes": "[Issues #25, #26](https://github.com/chris-ritsen/samsung-tv-root/issues/25): offline assessment of that firmware; no live result.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Open",
+      "models": [],
+      "prefixes": [],
+      "builds": [],
+      "tizen": "unknown",
+      "soc": "not stated",
+      "root_route": "none reported",
+      "uep_evidence": "n/a",
+      "status": "LIKELY-UNTESTED",
+      "notes": "Questions without a root result; nothing on these TVs establishes coverage either way.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "AU7025",
+      "models": [],
+      "prefixes": [],
+      "builds": [],
+      "tizen": "unknown",
+      "soc": "not stated",
+      "root_route": "downstream boot-agent fork",
+      "uep_evidence": "none",
+      "status": "REPORTED-COMMUNITY",
+      "notes": "[Issue #50](https://github.com/chris-ritsen/samsung-tv-root/issues/50): root reported through the fork without giving the firmware.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "Q90T",
+      "models": [],
+      "prefixes": [],
+      "builds": [],
+      "tizen": "5.5",
+      "soc": "not stated",
+      "root_route": "the archive route failed on this TV; the owner's root came from a different USB-root adaptation",
+      "uep_evidence": "none",
+      "status": "LIKELY-UNTESTED",
+      "notes": "[Issue #2 comment](https://github.com/chris-ritsen/samsung-tv-root/issues/2#issuecomment-6297686929). Neither result qualifies this chain. A related analysis also records a boot loop from a verifier-entry kernel patch attempted on a Q90T - a caution for state-word work (see the risk note below).",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "2015-2017",
+      "models": [],
+      "prefixes": [
+        "T-HKM",
+        "T-JZM",
+        "T-KTM"
+      ],
+      "builds": [],
+      "tizen": "2.3",
+      "soc": "not stated",
+      "root_route": "no evidence for this chain on these families",
+      "uep_evidence": "UEP present: an academic study tested and disabled UEP on a 2015 Tizen TV (J-series) by writing kernel memory through CVE-2015-1805",
+      "status": "LIKELY-UNTESTED",
+      "notes": "[MDPI, Applied Sciences 11(24):12031, 2021](https://www.mdpi.com/2076-3417/11/24/12031): UEP is part of the SFD filter driver and blocks unsigned binaries, libraries and kernel modules on Tizen TVs; the same 2021 study's bypass techniques predate modern footholds. Bishop Fox generalizes that \"all Tizen OS versions that support SDB are likely to be affected\" by the injection class, but no chain result exists for these families here.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    },
+    {
+      "family": "2019",
+      "models": [],
+      "prefixes": [
+        "T-KTSR",
+        "T-KTM2"
+      ],
+      "builds": [],
+      "tizen": "5.0",
+      "soc": "not stated",
+      "root_route": "Vetro reports one Q80R working with a personal port; not this chain",
+      "uep_evidence": "none",
+      "status": "LIKELY-UNTESTED",
+      "notes": "[Vetro compatibility table](https://github.com/andrearicci93/vetro). The Q60R refusal above is the only exact-TV result for 2019 sets in the upstream matrix.",
+      "state_word_physical": null,
+      "anchor_base_physical": null,
+      "anchors": null
+    }
+  ],
+  "known_addresses": [
+    {
+      "device": "QN85C (this repo)",
+      "physical": "0x2097371C",
+      "va": "0xC097371C",
+      "provenance": "TESTED-HERE: live anchor match, compare-before-write 1->0, readback 0, exec-wall lift, restore command recorded"
+    },
+    {
+      "device": "QN90B",
+      "physical": "0x208c26c4",
+      "va": null,
+      "provenance": "OWNER-TESTED-UPSTREAM: surrounding state required to match; 1->0 compare-before-write verified; restricted to the exact tested build"
+    },
+    {
+      "device": "QN90F",
+      "physical": "0x20b58030",
+      "va": null,
+      "provenance": "OWNER-TESTED-UPSTREAM: surrounding kernel state checked; verified 1->0 transition; volatile"
+    }
+  ],
+  "anchors_qn85c": {
+    "state_offset": "+0xC",
+    "gates": [
+      {
+        "off": "+0x00",
+        "val": "c0826364"
+      },
+      {
+        "off": "+0x04",
+        "val": "c0826280"
+      },
+      {
+        "off": "+0x08",
+        "val": "c0862a4c"
+      },
+      {
+        "off": "+0x10",
+        "val": "00000000"
+      },
+      {
+        "off": "+0x14",
+        "val": "000004e2"
+      },
+      {
+        "off": "+0x18",
+        "val": "0000000a"
+      }
+    ],
+    "seven_word_set": [
+      "c0826364",
+      "c0826280",
+      "c0862a4c",
+      "STATE",
+      "00000000",
+      "000004e2",
+      "0000000a"
+    ],
+    "base_note": "physical base = state_word_physical - 0xC; the VA base in MODELS.md prose is not a read address"
+  }
+}
