@@ -22,7 +22,9 @@ if [ -z "$PY" ]; then
     exit 3
 fi
 
-ROOT="$ROOT" exec "$PY" - "$@" <<'PYEOF'
+PYPROG=$(mktemp "${TMPDIR:-/tmp}/t7rooter.XXXXXX") || PYPROG="${TMPDIR:-/tmp}/t7rooter.py"
+trap 'rm -f "$PYPROG"' EXIT INT TERM
+cat > "$PYPROG" <<'PYEOF'
 # tizen7-rooter phase engine (Python 3 stdlib only).
 import argparse
 import functools
@@ -49,6 +51,12 @@ TABLE = Path(REPO) / "table.json"
 PAYLOAD = Path(REPO) / "payload"
 UPSTREAM_PIN = "v0.0.13"
 UPSTREAM_REPO = "chris-ritsen/samsung-tv-root"
+OTA_HOSTS = [
+    "otnprd8.samsungcloudsolution.net", "otnprd9.samsungcloudsolution.net",
+    "otnprd10.samsungcloudsolution.net", "otnprd11.samsungcloudsolution.net",
+    "samsungotn.net", "otn-prd-proxy.cloudapp.net", "qoe.samsungcloud.tv",
+] + ["az%d.vo.msecnd.net" % i for i in range(1, 10)]
+HUMAN_DECLINED = False
 RESEARCH_RAW = "https://raw.githubusercontent.com/xxzyzxx/tizen-os-uep-bypass"
 SDB_PORT = 26101          # Samsung sdb daemon port (research REPRO.md; upstream issue #4)
 TESTED_STATUSES = {"TESTED-HERE", "OWNER-TESTED-UPSTREAM"}
@@ -499,7 +507,10 @@ def gate_anchors(anchors, row):
 
 def confirm(log, what):
     print("\n%s" % what)
-    ans = input("type FLIP to proceed, anything else aborts: ").strip()
+    try:
+        ans = input("type FLIP to proceed, anything else aborts: ").strip()
+    except EOFError:
+        ans = ""
     return ans == "FLIP"
 
 
@@ -526,6 +537,7 @@ def service_health(ch, log):
 
 
 def do_flip(ch, direction, log):
+    global HUMAN_DECLINED
     """direction: 'disable' (1->0) or 'restore' (0->1). Triple gate."""
     expected, replacement = (1, 0) if direction == "disable" else (0, 1)
     if not stage_payload(ch, log):
@@ -554,6 +566,7 @@ def do_flip(ch, direction, log):
     if not confirm(log, "About to write %d -> %d to the UEP state word (volatile; re-arms at reboot). "
                          "Anchor check passed." % (expected, replacement)):
         log_line(log, "human confirmation withheld")
+        HUMAN_DECLINED = True
         return EXIT_REFUSED
     script = "/usr/bin/dotnet /tmp/UepFlip.dll flip %s 0x%x 0x%x" % (
         hex(anchors["base"] + 0xC), expected, replacement)
@@ -574,58 +587,104 @@ def do_flip(ch, direction, log):
     return EXIT_OK
 
 
-def do_persist(ch, row, log):
+def do_rearm(ch, row, log, flip, ota):
     """TAP-service loop pattern: reboot-surviving script in /opt/etc, unit in
-    /run (tmpfs) recreated by the carrier on every arm. Addresses and gate
-    literals come from the matched row, never hardcoded."""
-    if not row or not row.get("anchor_base_physical") or not row.get("anchors"):
-        print("persist: no state-word address or anchor literals for this row; derive first.")
+    /run (tmpfs). FLIP/OTA config lines are baked into the generated loop;
+    the payload trio is copied into /opt/etc so the flip survives reboots.
+    /etc/hosts is read-only vdfs on this image, so the name block lives in
+    /opt/etc and is bind-mounted over /etc/hosts (nsswitch: files dns;
+    verified live: getent ahostsv4 resolves the cut to 127.0.0.1). The bind
+    is not recorded in /proc/mounts on this kernel, so the re-assert guards
+    on the marker inside /etc/hosts itself. Addresses and gate literals come
+    from the matched row, never hardcoded."""
+    if flip and (not row or not row.get("anchor_base_physical") or not row.get("anchors")):
+        print("re-arm: no state-word address or anchor literals for this row; derive first.")
         return EXIT_PREREQ
-    if verdict != "COMPATIBLE" and not args.yes_i_know_untested:
-        print("persist: LIKELY row -- re-run with --yes-i-know-untested.")
+    if flip and verdict != "COMPATIBLE" and not args.yes_i_know_untested:
+        print("re-arm: LIKELY row -- re-run with --yes-i-know-untested.")
         return EXIT_OK
-    base = int(row["anchor_base_physical"], 16)
+    base = int(row["anchor_base_physical"], 16) if flip else 0
     state = base + 0xC
     gates = "\n".join(
         '  echo "$OUT" | grep -q "^%08x: %s$" || exit 3' % (base + int(g["off"], 16), g["val"])
-        for g in row["anchors"]["gates"])
+        for g in (row["anchors"]["gates"] if flip else []))
+    hosts = "\n".join("127.0.0.1 %s" % h for h in OTA_HOSTS)
+    ipt = "\n".join(
+        ["iptables -A T7OTA ! -d 192.168.0.0/24 -p udp --dport 53 -j DROP",
+         "iptables -A T7OTA ! -d 192.168.0.0/24 -p tcp --dport 53 -j DROP",
+         "iptables -A T7OTA -p tcp --dport 853 -j DROP"]
+        + ["iptables -A T7OTA -d %s -p tcp --dport 443 -j DROP" % ip
+           for ip in ("1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4", "9.9.9.9")]
+        + ["iptables -A T7OTA -d %s -p udp --dport 443 -j DROP" % ip
+           for ip in ("1.1.1.1", "8.8.8.8")]
+        + ["iptables -A T7OTA -d %s -p tcp --dport 443 -j DROP" % ip
+           for ip in ("52.171.195.236", "210.118.88.205")])
     script = """
 mkdir -p /opt/etc/tizen7-rooter
-cat > /opt/etc/tizen7-rooter/uep-flip.sh <<'EOS'
+if [ ! -f /opt/etc/tizen7-rooter/UepFlip.dll ]; then
+  cp /tmp/UepFlip.dll /tmp/UepFlip.deps.json /tmp/UepFlip.runtimeconfig.json /opt/etc/tizen7-rooter/ 2>/dev/null || true
+fi
+cat > /opt/etc/tizen7-rooter/rearm.sh <<'EOS'
 #!/bin/sh
-# tizen7-rooter per-boot re-arm loop (generated). Fail-safe: self-anchor first.
+# tizen7-rooter re-arm loop (generated). FLIP/OTA config lines below.
+FLIP=%d
+OTA=%d
 while true; do
-  OUT=$(/usr/bin/dotnet /tmp/UepFlip.dll read %s 8 2>/dev/null) || exit 1
+  if [ "$FLIP" = 1 ]; then
+    OUT=$(/usr/bin/dotnet /opt/etc/tizen7-rooter/UepFlip.dll read %s 8 2>/dev/null) || OUT=""
+    if [ -n "$OUT" ]; then
 %s
-  S=$(echo "$OUT" | sed -n 's/^%08x: \\([0-9a-f]\\{8\\})$/\\1/p')
-  case "$S" in
-    00000000) exit 0 ;;
-    00000001) /usr/bin/dotnet /tmp/UepFlip.dll flip %s 0x1 0x0 || exit 4 ;;
-    *) exit 4 ;;
-  esac
-  sleep 300
+      S=$(echo "$OUT" | sed -n 's/^%08x: \\([0-9a-f]\\{8\\})$/\\1/p')
+      case "$S" in
+        00000000) : ;;
+        00000001) /usr/bin/dotnet /opt/etc/tizen7-rooter/UepFlip.dll flip %s 0x1 0x0 || exit 4 ;;
+        *) : ;;
+      esac
+    fi
+  fi
+  if [ "$OTA" = 1 ]; then
+    H=/opt/etc/tizen7-rooter/hosts
+    if [ ! -f "$H" ]; then
+      cp /etc/hosts "$H"
+      cat >> "$H" <<'EOH'
+# t7ota-begin
+%s
+# t7ota-end
+EOH
+    fi
+    grep -q t7ota-begin /etc/hosts 2>/dev/null || mount --bind "$H" /etc/hosts
+    iptables -n -L T7OTA >/dev/null 2>&1 || iptables -N T7OTA
+    iptables -S OUTPUT 2>/dev/null | grep -q -- "-j T7OTA" || iptables -I OUTPUT 1 -j T7OTA
+    iptables -F T7OTA
+%s
+  fi
+  sleep 60
 done
 EOS
-chmod 755 /opt/etc/tizen7-rooter/uep-flip.sh
+chmod 755 /opt/etc/tizen7-rooter/rearm.sh
+sh -n < /opt/etc/tizen7-rooter/rearm.sh || echo "SYNTAX_FAIL"
 cat > /run/systemd/system/tv-uep-flip-rooter.service <<'EOS'
 [Unit]
-Description=tizen7-rooter UEP re-arm loop
+Description=tizen7-rooter re-arm loop (UEP flip + OTA block)
 [Service]
-ExecStart=/bin/sh /opt/etc/tizen7-rooter/uep-flip.sh
+ExecStart=/bin/sh -c 'exec /bin/sh < /opt/etc/tizen7-rooter/rearm.sh'
 Restart=always
 RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOS
-systemctl start tv-uep-flip-rooter.service 2>&1 || echo "start failed: carrier must re-run /opt/etc/tizen7-rooter/uep-flip.sh"
-echo PERSIST_DONE
-""".strip() % (hex(base), gates, hex(state), hex(state))
+systemctl start tv-uep-flip-rooter.service 2>&1
+sleep 2
+ACT=$(systemctl is-active tv-uep-flip-rooter.service 2>&1)
+echo "UNIT=$ACT"
+[ "$ACT" = active ] && echo PERSIST_DONE
+""".strip() % (1 if flip else 0, 1 if ota else 0, hex(base), gates, state, hex(state), hosts, ipt)
     ok, _exit, out = ch.exec(script)
     done = "PERSIST_DONE" in out
-    log_line(log, "persist: %s" % ("loop installed (unit in /run, script in /opt/etc)" if done else out.strip()[:200]))
+    log_line(log, "re-arm: %s (flip=%d ota=%d)" % ("loop installed" if done else out.strip()[:200], flip, ota))
     if not done:
         print(out)
-        print("Persist needs a root channel that can write /opt/etc and start a unit; "
+        print("Re-arm needs a root channel that can write /opt/etc and start a unit; "
               "without a carrier the script must be re-run manually after each boot.")
         return EXIT_PREREQ
     return EXIT_OK
@@ -756,7 +815,8 @@ ap.add_argument("--sdb", default=None, help="path to Samsung sdb (upstream prere
 ap.add_argument("--model", default=None, help="model code (skips the prompt; e.g. QN85QN85CDFXZA)")
 ap.add_argument("--check-only", action="store_true", help="phase 1 only; flip gate dry-run")
 ap.add_argument("--restore", action="store_true", help="reverse guarded write 0->1")
-ap.add_argument("--persist", action="store_true", help="install the per-boot re-arm loop")
+ap.add_argument("--persist", action="store_true", help="install the per-boot re-arm loop (UEP flip + OTA block)")
+ap.add_argument("--ota-block", action="store_true", help="install the TV-side OTA block and its re-arm, without the flip")
 ap.add_argument("--derive", action="store_true", help="show the static derivation path for unknown builds")
 ap.add_argument("--yes-i-know-untested", action="store_true", help="mandatory for LIKELY rows in phase 2")
 ap.add_argument("--gen-table", action="store_true", help="regenerate table.json from docs/MODELS.md")
@@ -853,12 +913,17 @@ if not confirm(log, "Phase 2: upstream foothold+root (pinned %s), payload stagin
     log_line(log, "phase 2 confirmation withheld")
     sys.exit(EXIT_REFUSED)
 
-if upstream_root(args, log) != EXIT_OK:
+if args.ota_block and isinstance(ch, TapChannel):
+    log_line(log, "root: TAP exec channel is uid 0; upstream foothold skipped")
+elif upstream_root(args, log) != EXIT_OK:
     sys.exit(EXIT_INCOMPAT)
 direction = "restore" if args.restore else "disable"
-rc = do_flip(ch, direction, log)
-if rc == EXIT_OK and args.persist and direction == "disable":
-    rc = do_persist(ch, row, log)
+rc = EXIT_OK
+if not (args.ota_block and not args.persist):
+    rc = do_flip(ch, direction, log)
+if (rc == EXIT_OK or (rc == EXIT_REFUSED and not HUMAN_DECLINED)) and direction == "disable" and (args.persist or args.ota_block):
+    rc = do_rearm(ch, row, log, flip=args.persist, ota=True)
 log_line(log, "tizen7-rooter end: rc=%d log=%s" % (rc, log_path))
 sys.exit(rc)
 PYEOF
+ROOT="$ROOT" exec "$PY" "$PYPROG" "$@"

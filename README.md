@@ -44,10 +44,17 @@ fix list live in [`docs/PAYLOAD.md`](docs/PAYLOAD.md).
   shown; **you** type `FLIP`; the compare-before-write flip runs (`1 -> 0`);
   read-back, exec-wall test, and service health follow; a local log file is
   written for issue reports.
-- `--restore` reverses it (`0 -> 1`) with the same triple gate. `--persist`
-  installs the per-boot re-arm loop (TAP-service pattern: script in
-  `/opt/etc`, unit in `/run`). `--derive` shows the static derivation path
-  for unknown builds.
+- `--restore` reverses it (`0 -> 1`) with the same triple gate.
+- `--ota-block` installs the **TV-side OTA blocker** and its re-arm, without
+  touching the state word: OTA update names sink to `127.0.0.1` through a
+  bind-mounted hosts override (the image's `/etc` is read-only vdfs, so the
+  block lives in `/opt/etc`), plus an `iptables` `T7OTA` chain that drops
+  public-DNS/DoT egress (the observed hardcoded `8.8.8.8:53` bypass) and the
+  observed OTA endpoint IPs. Re-asserted every 60 s; survives reboots because
+  script + payload live in `/opt/etc` and the carrier re-creates the unit.
+- `--persist` installs the per-boot re-arm loop (TAP-service pattern: script
+  in `/opt/etc`, unit in `/run`) covering **both** the UEP flip and the OTA
+  block. `--derive` shows the static derivation path for unknown builds.
 
 Every write is triple-gated: **anchor match + expected-value compare + human
 confirmation**. Only `0` or `1` is ever written to the state word. Never `8`

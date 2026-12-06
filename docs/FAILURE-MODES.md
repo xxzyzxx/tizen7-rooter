@@ -32,3 +32,16 @@
   the host runtime is newer than netcoreapp3.1 (the TV's runtime is exactly
   3.1). Rerun with `DOTNET_ROLL_FORWARD=Major`; the payload is plain P/Invoke
   and rolls forward cleanly.
+
+- The re-arm unit crash-loops with `[uep][bash] the file is NOT signed`:
+  Tizen UEP refuses to EXECUTE unsigned script files, so
+  `ExecStart=/bin/sh /opt/etc/.../rearm.sh` can never run on a stock
+  state word. Feed the script through stdin instead
+  (`/bin/sh -c 'exec /bin/sh < script'`); the tool generates that form.
+  Stdin bodies were always exempt, which is why nothing else tripped it.
+- `getent hosts <ota-domain>` returns `0.0.0.0` after the block: that is the
+  resolver's blocked-answer (Pi-hole answers blocked names with `0.0.0.0`,
+  not NXDOMAIN) or a missing hosts bind. `127.0.0.1` proves the hosts layer;
+  `0.0.0.0` proves a DNS-layer block or none at all. Check
+  `grep t7ota /etc/hosts` and `iptables -S T7OTA` to tell the layers apart;
+  do not use `getent` alone as the block check.
